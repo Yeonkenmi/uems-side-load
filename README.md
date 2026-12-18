@@ -54,9 +54,17 @@ ZIP (fake PDF) -> VHD (MOTW bypass) -> mount
 
 ## Host IOCs
 
-- Root CA dropped: `CN=ManageEngineCA-DS-CA`
-- Masquerade: ManageEngine UEMS / Krita updater
-- `libcurl.dll` with only 6 exports (`curl_easy_init/setopt/perform/cleanup` + stubs)
+- Persistence: Run key `HKCU\…\CurrentVersion\Run` value **`KritaUpdater`**;
+  scheduled task **`\Microsoft\Krita`** (`/SC ONLOGON /RL HIGHEST`).
+- Dropped: `%APPDATA%\krita.dat`, `UEMSAgent.msi/.mst`, `DMRootCA.crt`,
+  `DMRootCA-Server.crt`, `steps.log`, `Agentinstalllog.txt`.
+- UAC bypass: `fodhelper.exe` (`Software\Classes\ms-settings\shell\open\command`
+  + `DelegateExecute`) and `cmstp.exe`.
+- Root CA installed: `CN=ManageEngineCA` / `CN=ManageEngineCA-DS-CA`.
+- Masquerade: ManageEngine UEMS / Krita updater.
+- `libcurl.dll` (internal `libcurl_1266.dll`) with only 6 exports
+  (`Run`, `RunElevated`, + 4 `curl_easy_*` stubs); strings RC4-encrypted
+  (key from seed `0xB1`) — see [`tools/rc4_strings.py`](tools/rc4_strings.py).
 
 ## MITRE ATT&CK
 
@@ -70,7 +78,9 @@ ZIP (fake PDF) -> VHD (MOTW bypass) -> mount
 - T1553.004 — Install Root Certificate
 - T1547.001 / T1053.005 — Persistence (Run key / Scheduled Task)
 - T1218.011 / T1218.007 — Signed Binary Proxy: rundll32 / msiexec
-- T1027 — Obfuscated strings (RC4)
+- T1059.001 — PowerShell (hidden DownloadData)
+- T1105 — Ingress Tool Transfer (curl / PowerShell download of stage-2)
+- T1027 — Obfuscated strings (RC4, key from seed 0xB1)
 
 ## Detection
 
