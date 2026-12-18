@@ -72,6 +72,19 @@ ZIP (fake PDF) -> VHD (MOTW bypass) -> mount
 - T1218.011 / T1218.007 — Signed Binary Proxy: rundll32 / msiexec
 - T1027 — Obfuscated strings (RC4)
 
+## Detection
+
+YARA rules in [`rules/uems_loader.yar`](rules/uems_loader.yar):
+
+- `fake_libcurl_sideload_dll` — the fake DLL by its export table (`Run` +
+  `RunElevated` + curl stubs, exactly 6 exports). Low FP.
+- `uems_loader_known_samples` — exact SHA-256 of the 5 chain artifacts.
+- `pdf_named_vhd_in_zip_lure` — heuristic for a PDF-named ZIP carrying a VHD.
+
+```
+yara rules/uems_loader.yar <file-or-dir>
+```
+
 ## Samples access
 
 Live samples are not hosted here. Options:
