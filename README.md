@@ -18,8 +18,7 @@ Full write-up: [`ANALYSIS.md`](ANALYSIS.md).
 Delivery abuses a **hijacked legitimate business chat account** (account takeover),
 used to message that business's own contacts — so the lure arrives from a trusted
 sender, not a stranger. The operator sends a **fake payment receipt** first to
-build trust, then pressures the victim to *open the file on a computer* ("tolong
-buka komputer dan semak ya") — required because the chain is Windows-only — and
+build trust, then pressures the victim to *open the file on a computer — required because the chain is Windows-only — and
 attaches the ZIP as a document to print. The account owner is also a victim.
 
 ## Samples
