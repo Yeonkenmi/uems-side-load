@@ -7,7 +7,7 @@ functions as camouflage, elevates via UAC bypass, then beacons and pulls a
 stage-2 (`y.zip`). Masquerades as a ManageEngine UEMS / Krita updater.
 
 Stage-2 is the **genuine, Zoho-signed ManageEngine Endpoint Central agent**,
-silently installed and enrolled into the **attacker's** management server — so a
+silently installed and enrolled into the **attacker's** management server so a
 legitimate RMM becomes the backdoor. Stage-1 only loads, elevates, persists, and
 installs; it does not steal credentials and has no process injection.
 
@@ -16,9 +16,9 @@ Full write-up: [`ANALYSIS.md`](ANALYSIS.md).
 ## Initial access
 
 Delivery abuses a **hijacked legitimate business chat account** (account takeover),
-used to message that business's own contacts — so the lure arrives from a trusted
+used to message that business's own contacts, so the lure arrives from a trusted
 sender, not a stranger. The operator sends a **fake payment receipt** first to
-build trust, then pressures the victim to *open the file on a computer — required because the chain is Windows-only — and
+build trust, then pressures the victim to *open the file on a computer required because the chain is Windows-only and
 attaches the ZIP as a document to print. The account owner is also a victim.
 
 ## Samples
@@ -99,7 +99,7 @@ yara rules/uems_loader.yar <file-or-dir>
 Script: [`remediation/Remove-UemsLoader.ps1`](remediation/Remove-UemsLoader.ps1)
 (PowerShell 5.1+, run elevated).
 
-> **An impacted host had the operator's RMM agent + a rogue root CA installed —
+> **An impacted host had the operator's RMM agent + a rogue root CA installed
 > i.e. full, admin-level remote control. Treat it as fully compromised: reimage
 > it and rotate every credential used or stored on it.** The script is for
 > containment, EDR-assisted cleanup, and lab use; it removes the *known* IOCs but
