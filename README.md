@@ -94,9 +94,46 @@ YARA rules in [`rules/uems_loader.yar`](rules/uems_loader.yar):
 yara rules/uems_loader.yar <file-or-dir>
 ```
 
+## Remediation
+
+Script: [`remediation/Remove-UemsLoader.ps1`](remediation/Remove-UemsLoader.ps1)
+(PowerShell 5.1+, run elevated).
+
+> **An impacted host had the operator's RMM agent + a rogue root CA installed —
+> i.e. full, admin-level remote control. Treat it as fully compromised: reimage
+> it and rotate every credential used or stored on it.** The script is for
+> containment, EDR-assisted cleanup, and lab use; it removes the *known* IOCs but
+> cannot guarantee a clean host, because the operator could have deployed anything
+> over the RMM channel.
+
+What it removes:
+
+- Persistence — Run value `KritaUpdater`, task `\Microsoft\Krita`.
+- The rogue **ManageEngine / Endpoint Central (UEMS) agent** — stops + disables
+  the service, then runs its silent uninstall.
+- The fake **`ManageEngineCA`** root CA from every machine/user store (Root, CA,
+  AuthRoot). *Highest priority — while trusted, the operator's server is trusted.*
+- The `fodhelper` UAC-bypass hijack (`HKCU\…\ms-settings\shell`).
+- Dropped files (`krita.dat`, `UEMSAgent.*`, `DMRootCA*.crt`, logs, and the
+  `GUP.exe` + `libcurl.dll` side-load pair).
+- `-Block` — sinkholes the C2 domains (hosts file) and firewalls the mgmt IP.
+
+Run `-DryRun` first to preview; matches are scoped to the IOCs above (CA subject
+must contain `Zoho`) to avoid touching a *genuine* ManageEngine deployment —
+still, review the dry-run output before applying. Actions are logged to
+`%ProgramData%\uems_removal_*.log`.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File remediation\Remove-UemsLoader.ps1 -DryRun
+powershell -ExecutionPolicy Bypass -File remediation\Remove-UemsLoader.ps1 -Block
+```
+
+After remediation: rotate all credentials (local, domain, browser-saved, tokens)
+and threat-hunt for anything deployed via the RMM channel.
+
 ## Samples access
 
 Live samples are not hosted here. Options:
 
-1. MalwareBazaar — look up by any SHA-256 above.
+1. MalShare — look up by any SHA-256 above (stage-1 `libcurl.dll` + delivery ZIP).
 2. On request — encrypted bundle `samples.7z`, password `infected`. See `decrypt.sh`.
